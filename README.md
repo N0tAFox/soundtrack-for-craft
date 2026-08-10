@@ -45,8 +45,11 @@ Craft's pop-out for it automatically.
 
 ## Install
 
-**From a release** — download the signed `.xpi` (Firefox) or the `.zip`
-(Chromium) and install it. This is the easy path.
+**From a release** — download the package from
+[Releases](../../releases/latest) and follow [INSTALL.md](INSTALL.md). That is
+the path for anyone who is not building this themselves, and it covers the part
+that trips people up: a Chromium zip has to be unzipped and loaded as a folder,
+because Chrome will not install a packaged extension from outside its store.
 
 **From source** — build it, then:
 
