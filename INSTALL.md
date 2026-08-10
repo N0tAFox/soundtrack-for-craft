@@ -37,24 +37,27 @@ replace the folder's contents, then press **Reload** on the extension's card.
 
 ---
 
-## Firefox
+## Firefox, Zen, LibreWolf
 
-> A signed build is not attached to this release yet. Until it is, the temporary
-> install below works but does not survive a browser restart.
+**Download `soundtrack-for-craft-<version>-firefox.xpi`. Do not unzip it** — an
+`.xpi` is installed as-is, and unpacking it breaks the signature.
 
-Firefox refuses to permanently install an add-on that Mozilla has not signed, and
-that applies to release builds and forks like Zen and LibreWolf too. It is not a
-setting you can turn off.
+1. Open `about:addons`.
+2. Click the **gear icon** at the top right.
+3. Choose **Install Add-on From File…** and select the `.xpi`.
+4. Confirm the permission prompt — it will say the add-on needs access to storage
+   and nothing else.
 
-**Temporary install** — lasts until you close Firefox:
+The build is signed by Mozilla, so this install is permanent and survives
+restarts. Firefox will not permanently install an unsigned add-on, and that is
+not a setting you can turn off, so use the `.xpi` rather than building your own.
 
-1. Download `soundtrack-for-craft-<version>-firefox.zip`. Do not unzip it.
-2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on** and select the zip.
+The same steps work in Firefox forks — Zen and LibreWolf included.
 
-When a signed `.xpi` is attached to a release, install it instead by opening
-`about:addons`, clicking the gear icon, choosing **Install Add-on From File**,
-and selecting the `.xpi`. That one persists.
+**Updates are manual.** This build is distributed from here rather than through
+the Add-ons site, so Firefox will not update it on its own. To move to a new
+version, download the newer `.xpi` and install it the same way; it replaces the
+old one in place and your settings are kept.
 
 ---
 
