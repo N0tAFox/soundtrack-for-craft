@@ -1,0 +1,174 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      /* Craft's DEFAULT theme tokens, so the extension matches any project
+         rather than one world's palette. */
+      :root {
+        color-scheme: dark;
+        --bg: #0d0f13;
+        --panel: #1f222a;
+        --line: #2d3139;
+        --raised: #3d4354;
+        --ink: #ffffff;
+        --dim: #a1a1aa;
+        --faint: #71717a;
+        --accent: #eee3db;
+        --on-accent: #2d2d2d;
+        --warn: #df343d;
+        --ok: #289c61;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; width: 300px;
+        font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg); color: var(--ink);
+      }
+      header {
+        display: flex; align-items: center; gap: 8px;
+        padding: 11px 14px; border-bottom: 1px solid var(--line);
+      }
+      header h1 {
+        margin: 0; font-size: 11px; font-weight: 600;
+        letter-spacing: .085em; text-transform: uppercase; color: var(--dim);
+      }
+      .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
+      .dot.on { background: var(--ok); box-shadow: 0 0 7px rgba(40,156,97,.8); }
+      .dot.warn { background: var(--warn); }
+
+      main { padding: 14px; }
+
+      .cue {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: 8px; padding: 11px 12px; margin-bottom: 12px;
+      }
+      .cue-name { font-weight: 600; margin-bottom: 3px; overflow-wrap: anywhere; }
+      .cue-status { font-size: 11.5px; color: var(--dim); }
+      .err { color: var(--warn); font-size: 11.5px; margin-top: 7px; }
+
+      .row {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; padding: 7px 0;
+      }
+      .row label { color: var(--ink); }
+      .row .hint { display: block; font-size: 10.5px; color: var(--faint); margin-top: 1px; }
+      input[type=range] { width: 118px; accent-color: var(--accent); }
+      input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
+      .vol { display: flex; align-items: center; gap: 9px; }
+      .vol output {
+        font-variant-numeric: tabular-nums; color: var(--dim);
+        font-size: 11.5px; min-width: 26px; text-align: right;
+      }
+
+      hr { border: 0; border-top: 1px solid var(--line); margin: 11px 0; }
+
+      details summary {
+        cursor: pointer; list-style: none;
+        font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
+        color: var(--faint); padding: 3px 0; user-select: none;
+      }
+      details summary::-webkit-details-marker { display: none; }
+      details summary::before { content: "▸ "; }
+      details[open] summary::before { content: "▾ "; }
+
+      button.ghost-btn {
+        font: inherit; width: auto; margin-top: 9px; padding: 4px 10px;
+        background: transparent; border: 1px solid var(--raised);
+        color: var(--dim); font-size: 11px; font-weight: 500;
+        border-radius: 7px; cursor: pointer;
+      }
+      pre {
+        margin: 9px 0 0; padding: 8px; max-height: 210px; overflow: auto;
+        background: #16181e; border: 1px solid var(--line); border-radius: 5px;
+        font-size: 10px; line-height: 1.35; color: var(--dim);
+        white-space: pre-wrap; word-break: break-all;
+      }
+      footer {
+        padding: 10px 14px 12px; border-top: 1px solid var(--line);
+        font-size: 10.5px; color: var(--faint);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="dot" id="dot"></span>
+      <h1>Soundtrack</h1>
+    </header>
+
+    <main>
+      <div class="cue">
+        <div class="cue-name" id="cue-name">No cue detected</div>
+        <div class="cue-status" id="cue-status">Open a game in Craft</div>
+        <div class="err" id="cue-error" hidden></div>
+      </div>
+
+      <div class="row">
+        <label for="volume">Volume</label>
+        <span class="vol">
+          <input type="range" id="volume" min="0" max="100" step="1" />
+          <output id="vol-val">55</output>
+        </span>
+      </div>
+
+      <div class="row">
+        <label for="opacity">
+          Player opacity
+          <span class="hint">Fades when you aren't hovering it</span>
+        </label>
+        <span class="vol">
+          <!-- Floored at 30: below that a fade becomes a hidden player, which
+               is what YouTube's rules actually object to. player.js clamps the
+               stored value too, so editing storage cannot get past it. -->
+          <input type="range" id="opacity" min="30" max="100" step="5" />
+          <output id="opacity-val">30%</output>
+        </span>
+      </div>
+
+      <div class="row">
+        <label for="enabled">Soundtrack on</label>
+        <input type="checkbox" id="enabled" />
+      </div>
+
+      <!-- Pausing when no game tab is in front is NOT optional, so there is no
+           control for it here. §III.I.9 forbids playing from a player "not
+           displayed in the page, tab, or screen that the user is viewing" — the
+           test is display, not process lifetime, so audio continuing past a tab
+           switch is the violation. Offering a switch for that is offering the
+           violation. background-core.js refuses the message too. -->
+
+      <hr />
+
+      <details>
+        <summary>Advanced</summary>
+
+        <div class="row">
+          <label for="auto-popout">
+            Auto pop-out
+            <span class="hint">Open Craft's soundtrack pop-out on entering a game</span>
+          </label>
+          <input type="checkbox" id="auto-popout" />
+        </div>
+
+        <div class="row">
+          <label for="hide-craft">
+            Hide Craft's pop-out
+            <span class="hint">On by default — keeps it loaded but out of sight</span>
+          </label>
+          <input type="checkbox" id="hide-craft" />
+        </div>
+
+        <button class="ghost-btn" id="diag">Diagnostics</button>
+        <pre id="diag-out" hidden></pre>
+      </details>
+    </main>
+
+    <footer>
+      Reads only the cue link on Craft pages you have open. No account access,
+      no stored credentials.
+    </footer>
+
+    <script src="browser-api.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

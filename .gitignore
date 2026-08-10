@@ -1,0 +1,29 @@
+dist/
+node_modules/
+*.zip
+web-ext-artifacts/
+.DS_Store
+Thumbs.db
+
+# Store submission working copy. Holds demo-account credentials once filled in,
+# plus notes written to me rather than to anyone reading the repo. Never commit.
+STORE-LISTING.md
+
+# Local-only variants. This repository publishes one build: an in-page player
+# that is visible and cannot be hidden. The sources below add hide/collapse
+# (ghost.*) or move the player into the extension behind a 1x1 iframe (*-legacy,
+# offscreen.*, rules.json) — personal-use-only code that must not ship, and that
+# a store reviewer must not find in a package or in a linked repository either.
+# build.mjs refuses to copy any of them; build-full.mjs is the local builder that
+# does. Keeping them untracked is what makes the published build honest.
+src/ghost.js
+src/ghost.css
+src/player-legacy.js
+src/offscreen.html
+src/offscreen-legacy.js
+src/rules.json
+src/legacy-referer.js
+src/background-legacy-chromium.js
+src/background-legacy-firefox.js
+src/popup-personal.html
+build-full.mjs

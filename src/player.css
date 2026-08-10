@@ -1,0 +1,161 @@
+/* The in-page player's own chrome.
+ *
+ * Every rule here is constrained by YouTube's Required Minimum Functionality:
+ * nothing may be drawn IN FRONT OF any part of the player, including its
+ * controls. So the header sits above the iframe in normal flow — no absolutely
+ * positioned close button in the corner, no drag handle across the top, no
+ * gradient scrim. Those are the obvious designs and all of them are forbidden.
+ *
+ * The iframe's own 400x225 clears the 200x200 floor on both axes. Do not add
+ * padding or borders that shrink the frame itself; grow the shell instead.
+ *
+ * Craft's own styles must not reach in here, hence the explicit resets: a page
+ * that sets `iframe { width: 100% }` would otherwise breach the geometry.
+ */
+
+#wocs-player {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;                 /* starting corner; dragging switches to left/top */
+  z-index: 2147483000;          /* above Craft, below nothing that matters */
+  width: 400px;
+
+  /* The shell's own chrome takes the HOST PROJECT's theme where it can be read.
+   * Craft themes are per-project — this one is dark olive with a serif body face
+   * — and a fixed blue-grey widget sits on top of that looking like something
+   * that wandered in. player.js resolves the --wocs-* properties below from the
+   * page's own tokens and writes them onto the shell; every one falls back to
+   * the value it used to be hardcoded to, so a page that exposes nothing still
+   * renders exactly as before.
+   *
+   * This is the extension's chrome, NOT the embed — none of YouTube's
+   * presentation rules reach it. The frame's geometry is untouched. */
+  background: var(--wocs-surface, #0d0f13);
+  border: 1px solid var(--wocs-line, #2d3139);
+  /* TOP corners only. A radius on the bottom pair, with overflow:hidden, clips
+   * the bottom corners of the frame — and the bottom of the frame is where
+   * YouTube draws its control bar, with the mute button in the very corner that
+   * gets cut. Rounding away part of the controls is both a usability problem
+   * and the kind of thing §III.I.6 is about. The header is at the top, so the
+   * top corners can round freely. */
+  border-radius: var(--wocs-radius, 10px) var(--wocs-radius, 10px) 0 0;
+  padding: 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  /* Longhand, not the `font` shorthand: the shorthand resets every font
+     property it does not name, which would stamp on the inherited family. */
+  font-size: 12px;
+  line-height: 1.4;
+  font-family: var(--wocs-font, system-ui, -apple-system, "Segoe UI", sans-serif);
+  color: var(--wocs-ink, #eee3db);
+  overflow: hidden;
+
+  /* Faded while idle, fully solid the moment it is touched or focused.
+   *
+   * NOT governed by the "more than half of the player is visible" rule — that
+   * one is about how much of the player is on screen, and is implemented by the
+   * IntersectionObserver in player.js. It has nothing to do with opacity.
+   *
+   * What governs this is the requirement that the player be "displayed in the
+   * page, tab, or screen that the user is viewing". No number attaches to that;
+   * the test is whether a person can see it is there and use it — which at .3,
+   * against Craft's dark background, it still is: visible, legible, clickable,
+   * and fully solid on hover or focus.
+   *
+   * User-adjustable from the popup, but FLOORED AT .3 — the slider cannot go
+   * lower and player.js clamps the stored value regardless, so a hand-edited
+   * setting cannot push it further either. Do NOT read 0.5 as a floor
+   * sanctioned by the terms; there is no such floor, and the "more than half
+   * visible" rule is about geometry, not alpha. The floor exists because below
+   * roughly this point a fade stops being a fade and becomes a hidden player,
+   * which is the thing §III.I.9 actually forbids. */
+  opacity: var(--wocs-idle-opacity, .3);
+  transition: opacity .15s ease;
+}
+
+#wocs-player:hover,
+#wocs-player:focus-within {      /* focus-within so keyboard users get it too */
+  opacity: 1;
+}
+
+/* Fullscreen. The frame is promoted to the top layer but remains a descendant,
+ * so the shell's idle opacity would still paint over it. The fixed 400x225 has
+ * to yield as well, or the video plays letterboxed into a corner of the screen.
+ *
+ * Written as separate rules on purpose: an unknown pseudo-class invalidates the
+ * entire selector list it appears in, so grouping these would take the working
+ * one down with the unsupported one. */
+#wocs-player[data-wocs-fullscreen] {
+  opacity: 1 !important;
+  overflow: visible;
+}
+
+#wocs-player-frame:fullscreen {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+#wocs-player-frame:-webkit-full-screen {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+#wocs-player-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--wocs-header, #1f222a);
+  border-bottom: 1px solid var(--wocs-line, #2d3139);
+  cursor: move;
+  user-select: none;            /* dragging must not select the title text */
+  touch-action: none;           /* required for pointer capture to work */
+}
+
+#wocs-player-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--wocs-ink, #eee3db);
+}
+
+#wocs-player-frame {
+  display: block;
+  width: 400px !important;
+  height: 225px !important;
+  border: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;   /* Craft sets max-width:100% on media */
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  /* Never below the 200x200 floor. Shrinking the shell is fine; shrinking the
+     player is not, so the frame keeps its size and the shell stops tracking. */
+  #wocs-player { right: 8px; bottom: 8px; width: 400px; }
+}
+
+/* --------------------------------------------------------------------------
+ * Ghosting CRAFT's own pop-out (both builds).
+ *
+ * This is Craft's UI, not YouTube's player, so none of the embedded-player
+ * restrictions apply to it. It exists because Craft UNMOUNTS the cue link when
+ * the sidebar or its collapsible closes, and an unmounted link is one the
+ * extension cannot read. A floating pop-out keeps it mounted; hiding that
+ * pop-out with CSS keeps it mounted too, where collapsing would not.
+ *
+ * pointer-events is forced across the subtree: it inherits, but a descendant
+ * setting its own value — resize handles routinely do — would remain an
+ * invisible, clickable hit target.
+ * -------------------------------------------------------------------------- */
+
+[data-wocs-ghost="1"] {
+  opacity: 0 !important;
+}
+
+[data-wocs-ghost="1"],
+[data-wocs-ghost="1"] * {
+  pointer-events: none !important;
+}

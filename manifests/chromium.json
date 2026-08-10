@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Soundtrack for Craft",
+  "version": "1.0.2",
+  "description": "Plays your Craft session soundtrack. Reads only the cue link on pages you have open; no account access.",
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://craftrpgs.com/*",
+        "https://www.craftrpgs.com/*",
+        "https://*.craftrpgs.com/*"
+      ],
+      "js": [
+        "browser-api.js",
+        "player.js",
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "css": [
+        "player.css"
+      ]
+    }
+  ],
+  "background": {
+    "service_worker": "background-chromium.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Soundtrack for Craft"
+  }
+}
