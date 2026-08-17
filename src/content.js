@@ -44,6 +44,10 @@ function readCue() {
   return {
     videoId,
     status: url.searchParams.get('wocsStatus') || 'Playing',
+    // Segment loop bounds (extension 1.0.2+). Craft emits 0 for "unset";
+    // anything non-numeric collapses to 0, which means "whole video".
+    start: Math.max(0, parseInt(url.searchParams.get('wocsStart') || '0', 10) || 0),
+    end: Math.max(0, parseInt(url.searchParams.get('wocsEnd') || '0', 10) || 0),
     label: (anchor.textContent || '').trim().replace(/^▶\s*/, ''),
     gameId: currentGameId()
   };

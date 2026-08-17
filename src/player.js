@@ -66,7 +66,12 @@ const WocsPlayer = (() => {
   let onError = () => {};
 
   const desired = { status: 'Playing', label: '' };
-  const reported = { playerState: null, muted: null, volume: null };
+  // Segment loop bounds from the cue (0 = unset). The embed's native
+  // loop/playlist trick always restarts at 0:00, so segments are enforced
+  // here: seek to start on ready, and whenever playback leaves the segment
+  // (past end, or reset to the top by the native loop), seek back to start.
+  const segment = { start: 0, end: 0 };
+  const reported = { playerState: null, muted: null, volume: null, currentTime: null };
 
   // RMF's autoplay gate is about VISIBILITY, so it has to be measured rather
   // than assumed -- a fixed-position element can still be off-screen.
@@ -587,6 +592,10 @@ const WocsPlayer = (() => {
     desired.status = cue.status;
     desired.label = cue.label || '';
 
+    const segChanged = (cue.start || 0) !== segment.start || (cue.end || 0) !== segment.end;
+    segment.start = cue.start || 0;
+    segment.end = cue.end || 0;
+
     if (force) teardown();
 
     if (cue.videoId !== currentVideoId) {
@@ -594,7 +603,14 @@ const WocsPlayer = (() => {
       // one in front can play it; without this, the others would each build a
       // paused YouTube player nobody asked for.
       if (desired.status === 'Paused' && !iframe) return;
-      mount(cue.videoId);          // a real track change; 0:00 is correct
+      mount(cue.videoId);          // a real track change; onReady seeks to segment.start
+    } else if (segChanged && iframe) {
+      // Same video, different segment: two cues can share one upload (a
+      // two-in-one track split into halves). That is a real cue change, but
+      // never worth a rebuild — one seek moves between the halves.
+      command('seekTo', [segment.start, true]);
+      lastCorrection = 0;
+      reconcile();
     } else {
       lastCorrection = 0;
       reconcile();                 // same track: never rebuild, just re-assert
@@ -666,6 +682,22 @@ const WocsPlayer = (() => {
       if (typeof info.playerState === 'number') reported.playerState = info.playerState;
       if (typeof info.muted === 'boolean') reported.muted = info.muted;
       if (typeof info.volume === 'number') reported.volume = info.volume;
+      if (typeof info.currentTime === 'number') reported.currentTime = info.currentTime;
+    }
+
+    // Segment loop enforcement, from the player's own readout (never intent).
+    // Past the end boundary: back to start. Reset to the top of the video
+    // (the native loop/playlist trick always restarts at 0:00, and a natural
+    // ENDED can slip through the same way): forward to start. The <1.5s test
+    // deliberately ignores a person scrubbing anywhere else in the video —
+    // §III.I.6 means the seek bar stays theirs; only the automatic restart
+    // gets corrected.
+    if (reported.playerState === PLAYING && typeof reported.currentTime === 'number') {
+      if (segment.end > 0 && reported.currentTime >= segment.end) {
+        command('seekTo', [segment.start, true]);
+      } else if (segment.start > 0 && reported.currentTime < 1.5) {
+        command('seekTo', [segment.start, true]);
+      }
     }
 
     // Attribute the pause. A PAUSED we did not ask for is the person at the
@@ -676,7 +708,7 @@ const WocsPlayer = (() => {
     }
     if (reported.playerState === PLAYING) { userPaused = false; expectPause = false; }
 
-    if (data?.event === 'onReady') lastCorrection = 0;
+    if (data?.event === 'onReady') { lastCorrection = 0; if (segment.start > 0) command('seekTo', [segment.start, true]); }
 
     if (data?.event === 'onError' || info?.errorCode) {
       const code = Number(info?.errorCode ?? info);

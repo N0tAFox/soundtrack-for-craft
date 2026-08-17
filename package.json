@@ -1,6 +1,6 @@
 ﻿{
   "name": "craft-soundtrack",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Plays your Craft session soundtrack. Reads only the cue link on pages you have open; no account access.",
   "private": true,
   "type": "module",
