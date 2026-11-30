@@ -1,6 +1,7 @@
 # Soundtrack for Craft
 
-Contextual background music for [Craft](https://www.craftrpgs.com) sessions. The
+Scene music for [Craft](https://www.craftrpgs.com) sessions, played as YouTube videos in a visible
+player on the game page. The
 GM picks a YouTube cue that fits the scene; it plays for you automatically, and
 changes when the scene does.
 
@@ -110,8 +111,9 @@ Two places enforce it rather than document it:
 
 - `build.mjs` refuses to copy a `NEVER_SHIP` list into any build, so a stray file
   in a working `src/` cannot end up in a package.
-- The opacity slider is floored at 30% in both `popup.html` and `player.js`, so
-  editing stored settings by hand cannot fade the player to nothing.
+- The player is fully solid by default (1.3.2). An idle fade is the user's
+  choice, floored at 50% in both `popup.html` and `player.js`, so editing stored
+  settings by hand cannot make the player hard to see.
 
 ---
 
@@ -173,14 +175,16 @@ player — which includes a plain iframe, not just the JS API.
 | No autoplay until >half the player is visible | `IntersectionObserver` gates playback |
 | Nothing drawn **in front of** the player | header sits *above* the iframe; drag uses pointer capture, not an overlay |
 | Controls must not be blocked | no `controls=0`; a user pause is respected, not overridden |
-| No playback from a player not displayed | opacity floors at 30%, enforced in CSS *and* clamped in JS |
+| No playback from a player not displayed | solid by default; an opt-in idle fade floors at 50%, enforced in CSS *and* clamped in JS |
 
 The opacity slider is a preference; the floor is not. It is enforced in two
 places so that editing stored settings cannot get past it either.
 
 **Do not** read "more than half visible" as a rule about opacity — it is about
-how much of the player is on screen. There is no sanctioned opacity floor; 30%
-is a judgement about where a fade stops being a fade.
+how much of the player is on screen. There is no sanctioned opacity floor. Until
+1.3.1 the idle fade was on by default at 30%; since 1.3.2 the player is solid
+unless the user chooses a fade, and 50% keeps the video and YouTube's branding
+plainly legible over any page.
 
 ---
 

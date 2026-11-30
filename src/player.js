@@ -380,24 +380,27 @@ const WocsPlayer = (() => {
     return Math.max(min, Math.min(max, value));
   }
 
-  // Idle opacity, adjustable from the popup. The floor is enforced HERE as well
-  // as on the slider: a stored value is user-editable, and the point of the
-  // floor is that no setting can turn this into a hidden player.
-  const MIN_IDLE_OPACITY = 0.3;
+  // Idle opacity, adjustable from the popup. Fully solid unless the listener
+  // chooses a fade (1.3.2; until 1.3.1 the default was 30%). The floor is
+  // enforced HERE as well as on the slider: a stored value is user-editable, and
+  // the point of the floor is that no setting can make the player hard to see.
+  // A value stored under an older, lower floor comes up to this one.
+  const MIN_IDLE_OPACITY = 0.5;
+  const DEFAULT_IDLE_PERCENT = 100;
 
   function applyIdleOpacity(target, percent) {
-    const value = clamp(Number(percent) / 100 || MIN_IDLE_OPACITY, MIN_IDLE_OPACITY, 1);
+    const value = clamp(Number(percent) / 100 || 1, MIN_IDLE_OPACITY, 1);
     target.style.setProperty('--wocs-idle-opacity', String(value));
   }
 
   function watchIdleOpacity(target) {
     api.storage.local.get('playerOpacity')
-      .then(({ playerOpacity }) => applyIdleOpacity(target, playerOpacity ?? 30))
+      .then(({ playerOpacity }) => applyIdleOpacity(target, playerOpacity ?? DEFAULT_IDLE_PERCENT))
       .catch(() => {});
 
     api.storage.onChanged.addListener((changes, area) => {
       if (area === 'local' && 'playerOpacity' in changes) {
-        applyIdleOpacity(target, changes.playerOpacity.newValue ?? 30);
+        applyIdleOpacity(target, changes.playerOpacity.newValue ?? DEFAULT_IDLE_PERCENT);
       }
     });
   }

@@ -359,7 +359,8 @@ el.diag.addEventListener('click', async () => {
 });
 
 api.storage.local.get(['autoPopout', 'hideCraftPopout', 'playerMode', 'playerOpacity']).then((s) => {
-  const op = Math.max(30, Math.min(100, Number(s.playerOpacity) || 30));
+  // 1.3.2: solid (100) unless the listener chose a fade, and never under 50: an older stored 30 shows as 50.
+  const op = Math.max(50, Math.min(100, Number(s.playerOpacity) || 100));
   el.opacity.value = op;
   el.opacityVal.value = op + '%';
   el.autoPopout.checked = s.autoPopout !== false;        // default on

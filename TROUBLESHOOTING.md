@@ -53,7 +53,7 @@ not on this list, they will not find it.
 | Control | What it does |
 |---|---|
 | **Volume** | The reliable volume control. Use this one. |
-| **Player opacity** | How faint the player goes when idle. 30–100%. |
+| **Player opacity** | How faint the player may go when you aren't hovering it: 100% (the default) keeps it solid, 50% is the lowest. |
 | **Soundtrack on** | Master switch. |
 | **Next** | Another song for the same moment. Plays for you only. |
 | **Pick a song…** | The game's Song list, or a pasted YouTube link. Plays for you only, until the game changes the music. |
@@ -185,7 +185,7 @@ says how the attempt went (see below).
 
 ### The player is too faint / in the way
 
-- **Faint:** raise **Player opacity**. It cannot go below 30%.
+- **Faint:** raise **Player opacity** to 100%, the default. It cannot go below 50%.
 - **In the way:** drag it by its title bar. It remembers where it was put.
 - **Wanting it gone entirely:** not possible, and not an oversight. See below.
 
@@ -239,8 +239,9 @@ Do not escalate these, and say clearly that they are deliberate.
   no setting for this, on purpose.
 - **The player cannot be hidden or collapsed.** Same rule. A visible player is
   the condition of being allowed to embed one at all.
-- **The player fades when not hovered.** Down to the opacity setting, never
-  below 30%. Hovering or focusing it makes it solid instantly.
+- **The player fades when not hovered** only if you chose a fade under **Player
+  opacity**, and never below 50%. Hovering or focusing it makes it solid
+  instantly. By default it stays solid.
 - **A manual pause is respected.** Pressing pause on the player keeps it paused
   until play is pressed. The extension will not restart it.
 - **Playback will not start while the player is mostly off screen.**

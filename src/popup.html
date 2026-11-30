@@ -172,14 +172,14 @@
       <div class="row">
         <label for="opacity">
           Player opacity
-          <span class="hint">Fades when you aren't hovering it</span>
+          <span class="hint">When you aren't hovering it. 100% keeps it solid</span>
         </label>
         <span class="vol">
-          <!-- Floored at 30: below that a fade becomes a hidden player, which
-               is what YouTube's rules actually object to. player.js clamps the
-               stored value too, so editing storage cannot get past it. -->
-          <input type="range" id="opacity" min="30" max="100" step="5" />
-          <output id="opacity-val">30%</output>
+          <!-- 1.3.2: solid by default, floored at 50 so the video and YouTube's
+               branding stay plainly visible. player.js clamps the stored value
+               too, so editing storage cannot get past it. -->
+          <input type="range" id="opacity" min="50" max="100" step="5" />
+          <output id="opacity-val">100%</output>
         </span>
       </div>
 
