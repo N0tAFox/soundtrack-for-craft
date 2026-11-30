@@ -55,7 +55,18 @@ not on this list, they will not find it.
 | **Volume** | The reliable volume control. Use this one. |
 | **Player opacity** | How faint the player goes when idle. 30–100%. |
 | **Soundtrack on** | Master switch. |
-| *Advanced ▸* **Auto pop-out** | Opens Craft's soundtrack pop-out on entering a game. On by default. |
+| **Next** | Another song for the same moment. Plays for you only. |
+| **Pick a song…** | The game's Song list, or a pasted YouTube link. Plays for you only, until the game changes the music. |
+| **Keep my pick** | Keeps your pick even when the game changes the music. |
+| **Back to the game's music** | Ends your pick. |
+| **Music** | All · Big moments only (big scenes, and quiet songs that have the moment to themselves) · Off (ambience only). |
+| **Fade between tracks** | Fades instead of cutting. On by default. |
+| **Ambience** · **Ambience volume** | The wind, fire, crowd… and how loud. Always softer than the music: at any setting it stays well below it. |
+| **Try a sound** | Plays one of the sounds in your game for a minute, under whatever music is on. |
+| **No sudden sounds** | Leaves out thunder cracks. |
+| **Your own sounds** | Opens a page to add recordings of your own (one replacing a built-in sound, or a new sound a world can ask for), nudge them softer or louder, and save or load sound packs. They stay in this browser. |
+| **Add songs to a world** | For a world's maker: opens a page that turns songs (link, moods, size…) into Stored Soundtrack files and loads them into the world's Craft import, where Craft shows a preview before anything is written. |
+| *Advanced ▸* **Auto pop-out** | Opens Craft's soundtrack window when a game loads: Pinned files opens invisibly for a fraction of a second, and the side panel is put back as it was. On by default. |
 | *Advanced ▸* **Hide Craft's pop-out** | Keeps that pop-out loaded but invisible. On by default. |
 | *Advanced ▸* **Diagnostics** | Dumps the state as text. The escalation artifact. |
 
@@ -130,15 +141,47 @@ time, that is a real bug — collect diagnostics and escalate.
 Changing scene legitimately starts a new track from the beginning when the GM
 has selected a different one.
 
+### No ambience
+
+The ambience plays only when the world sends it (Winds of Change does from its v18) and the extension has the
+recordings. **Try a sound** tells you whether the sound itself works: it needs no word from the world, only an open
+game in front. The popup's Ambience line shows what is playing now; a sound marked **(not installed)** there has no
+recording in this build, and **No ambience sounds installed in this build yet** means the build has none.
+
+It is meant to be soft. Raise **Ambience volume** if you cannot hear it; it never rises past a set distance below the
+music, so a big piece always covers most of it, and it comes forward by itself when the music stops.
+
+A browser starts sound only after the page has had a click or a key press, so the ambience may wait for your first
+click in the game.
+
+A sound your world asks for that you don't have shows as **(not installed)**: add a recording under that name on the
+**Your own sounds** page, or load the sound pack the world's maker gives out.
+
+### My own sound is too loud, too soft, or wrong
+
+On the **Your own sounds** page, move its **Softer / Louder** slider; a sound that is playing follows at once.
+**Delete** removes it, and a built-in sound it replaced comes back. Your own sounds are measured when you add them, to
+the same soft loudness as the built-in ones, so a quiet recording is lifted only so far: past that, its hiss would come
+up with it.
+
+### Add to my world opened Craft but nothing was loaded
+
+The songs page hands its file to Craft only on that world's **Settings › CDF Import/Export**, once, and within ten
+minutes, while you are signed in to Craft. If the page took longer, or the address on the songs page is another
+world's, press **Save as a file** and drop the file on that settings page yourself. Either way Craft shows its preview
+first; nothing is added until you confirm it there.
+
 ### The music didn't change when the scene changed
 
-The extension reads a link in Craft's page. If the game sidebar or the
-soundtrack section is **collapsed**, Craft removes that link and the extension
-stops seeing updates — it keeps playing the last thing it knew about. This is
-why "Auto pop-out" exists.
+The extension reads a link in Craft's page. Craft only puts that link on the
+page once the soundtrack file has been shown — on its current play screen, once
+**Pinned files** has been opened — and until then the extension keeps playing
+the last thing it knew about. This is why "Auto pop-out" exists: when a game
+loads, it opens Craft's soundtrack window (out of sight) for you.
 
 Fix: make sure Auto pop-out is on, and reload the tab. If they turned Auto
-pop-out off, that is the cause.
+pop-out off, that is the cause. If it is on, the diagnostics' `tabs[].popout`
+says how the attempt went (see below).
 
 ### The player is too faint / in the way
 
@@ -218,7 +261,9 @@ copy all of it. Useful fields:
 | `enabled` | The "Soundtrack on" switch. |
 | `lastError` | The error code, if any. |
 | `owner` | Which tab is playing. `null` = nobody, and the tab list says why. |
+| `tabs[].ambience` | The ambience on that tab: `available` (recordings in this build), `wanted`, `live`, and the audio clock's state. |
 | `tabs[]` | One per Craft tab: `visible` is whether it is in front, `isOwner` whether it plays. |
+| `tabs[].popout` | How opening Craft's soundtrack window went on that tab: `opened`, `already-open`, `no-soundtrack` (this game's Pinned files hold no soundtrack — remembered, never tried again for it), `no-pinned-files`, `no-rows` (Craft was too slow; one retry follows), `window-did-not-open`. `… (side panel not restored)` means the side panel may not be as the user left it — escalate. `null` = not tried (Auto pop-out off, or no game). |
 | `player.iframeMounted` | Whether the YouTube player was actually built. |
 | `player.reported` | What YouTube itself says — `playerState` 1 is playing, 2 paused. **Trust this over everything else**; the other fields are intent, this is observation. |
 | `player.halfVisible` | `false` = player is off screen, playback blocked. |

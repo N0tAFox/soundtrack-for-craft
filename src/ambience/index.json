@@ -1,0 +1,96 @@
+{
+  "files": {
+    "wind": {
+      "file": "ambience/wind.ogg",
+      "gain": 0.725,
+      "from": 3,
+      "to": 81,
+      "bytes": 2050577
+    },
+    "rain": {
+      "file": "ambience/rain.ogg",
+      "gain": 3.94,
+      "from": 0,
+      "to": 44.9,
+      "bytes": 585522
+    },
+    "thunder": {
+      "file": "ambience/thunder.ogg",
+      "gain": 0.264,
+      "from": 0.4,
+      "to": 13.7,
+      "bytes": 129538
+    },
+    "birds": {
+      "file": "ambience/birds.ogg",
+      "gain": 5.89,
+      "from": 0,
+      "to": 49.4,
+      "bytes": 684932
+    },
+    "insects": {
+      "file": "ambience/insects.ogg",
+      "gain": 0.756,
+      "from": 0,
+      "to": 41.2,
+      "bytes": 505550
+    },
+    "fire": {
+      "file": "ambience/fire.ogg",
+      "gain": 8,
+      "from": 1,
+      "to": 79,
+      "bytes": 1391814
+    },
+    "crowd": {
+      "file": "ambience/crowd.ogg",
+      "gain": 0.472,
+      "from": 0,
+      "to": 57.3,
+      "bytes": 876070
+    },
+    "street": {
+      "file": "ambience/street.mp3",
+      "gain": 8,
+      "from": 1.4,
+      "to": 29.1,
+      "bytes": 491375
+    },
+    "hall": {
+      "file": "ambience/hall.ogg",
+      "gain": 1.752,
+      "from": 94,
+      "to": 172,
+      "bytes": 2057162
+    },
+    "water": {
+      "file": "ambience/water.ogg",
+      "gain": 0.589,
+      "from": 10,
+      "to": 88,
+      "bytes": 918167
+    },
+    "sea": {
+      "file": "ambience/sea.ogg",
+      "gain": 1.434,
+      "from": 0.2,
+      "to": 55.6,
+      "bytes": 1678464
+    },
+    "forest": {
+      "file": "ambience/forest.ogg",
+      "gain": 2.081,
+      "from": 3,
+      "to": 81,
+      "bytes": 2488635
+    },
+    "storm": {
+      "file": "ambience/rain.ogg",
+      "gain": 3.94,
+      "from": 0,
+      "to": 44.9,
+      "bytes": 585522,
+      "same": "rain"
+    }
+  }
+}

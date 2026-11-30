@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your own sounds · Soundtrack for Craft</title>
+    <link rel="stylesheet" href="pages.css" />
+  </head>
+  <body>
+    <div class="page">
+      <span class="toplinks"><a href="songs.html">Add songs to a world →</a></span>
+      <h1>Your own sounds</h1>
+      <p class="lead">
+        Recordings of your own for the ambience under the music. A sound added with a built-in name (rain, fire…)
+        replaces that one; a new name is a sound a world can ask for. They stay in this browser. Nothing is uploaded.
+      </p>
+
+      <section id="add">
+        <h2>Add a sound</h2>
+        <div class="field">
+          <label for="add-file">Recording</label>
+          <input type="file" id="add-file" accept="audio/*,.ogg,.oga,.opus,.mp3,.wav,.m4a,.aac,.flac,.webm" />
+          <span class="hint">OGG, MP3, WAV, M4A or FLAC, up to 15 MB. Up to 75 seconds of it is looped; from a longer
+            recording the most even part is used.</span>
+        </div>
+        <div class="field">
+          <label for="add-as">Use it as</label>
+          <select id="add-as">
+            <option value="">A new sound…</option>
+            <optgroup label="Replace a built-in sound" id="add-builtins"></optgroup>
+          </select>
+        </div>
+        <div class="field" id="name-field">
+          <label for="add-name">Name</label>
+          <input type="text" id="add-name" maxlength="12" placeholder="cave" autocomplete="off" spellcheck="false" />
+          <span class="hint">2 to 12 letters, a to z. A world asks for the sound by this name.</span>
+        </div>
+        <div class="field">
+          <label for="add-credit">Credit <span class="opt">(optional)</span></label>
+          <input type="text" id="add-credit" maxlength="300" placeholder="&quot;Cave drips&quot; by …, public domain, from …" />
+          <span class="hint">Who made it and where it's from. It goes with the sound into packs.</span>
+        </div>
+        <div class="buttons">
+          <button class="primary" id="add-go">Add</button>
+          <span class="note" id="add-note" role="status"></span>
+        </div>
+      </section>
+
+      <section id="mine">
+        <h2>Your sounds</h2>
+        <p class="dim" id="empty">None yet.</p>
+        <ul class="sounds" id="list"></ul>
+        <p class="small">
+          <b>Preview</b> plays a sound here as it sounds with no music; in a game it sits lower, under the music.
+          <b>Try in game</b> plays it in your Craft game for a minute.
+        </p>
+      </section>
+
+      <section id="packs">
+        <h2>Sound packs</h2>
+        <p class="dim">
+          A pack is one .zip file with sounds, their names and their credits. A world's maker can give one to the
+          world's players, and they load it here.
+        </p>
+        <div class="field">
+          <label for="pack-name">Save the ticked sounds as a pack</label>
+          <div class="row2">
+            <input type="text" id="pack-name" maxlength="80" placeholder="Pack name" />
+            <input type="text" id="pack-by" maxlength="80" placeholder="By (optional)" />
+            <button id="pack-save">Save pack…</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pack-file">Load a pack</label>
+          <input type="file" id="pack-file" accept=".zip,application/zip,application/x-zip-compressed" />
+        </div>
+        <span class="note" id="pack-note" role="status"></span>
+      </section>
+
+      <footer id="usage"></footer>
+    </div>
+
+    <script src="browser-api.js"></script>
+    <script src="ambience.js"></script>
+    <script src="packs.js"></script>
+    <script src="sounds.js"></script>
+  </body>
+</html>

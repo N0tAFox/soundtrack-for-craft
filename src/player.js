@@ -96,6 +96,17 @@ const WocsPlayer = (() => {
   let lastCorrection = 0;
   let corrections = 0;
 
+  // Fading between tracks (1.1.0+). The embed's own volume is the only lever, so a fade is a run of setVolume
+  // commands. A change of track while one plays fades it out, mounts the next silent, then fades that in; a stop
+  // fades out before the teardown. A newer cue arriving mid-fade simply becomes the one mounted at the end.
+  const FADE_MS = 1500;
+  const FADE_STEPS = 15;
+  let fadeWanted = true;
+  let fadeTimer = null;
+  let fadeInNext = false;
+  let pendingVideo = null;
+  let stopping = false;
+
   function ensureShell() {
     if (shell && document.body.contains(shell)) return shell;
 
@@ -419,7 +430,31 @@ const WocsPlayer = (() => {
     );
   }
 
+  function fadeVolume(from, to, done) {
+    clearInterval(fadeTimer);
+    let step = 0;
+    fadeTimer = setInterval(() => {
+      step += 1;
+      const v = Math.max(0, Math.min(100, Math.round(from + (to - from) * (step / FADE_STEPS))));
+      command('setVolume', [v]);
+      sentVolume = v;
+      if (step >= FADE_STEPS) {
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+        if (done) done();
+      }
+    }, FADE_MS / FADE_STEPS);
+  }
+
+  function playingNow() {
+    return !!iframe && frameReady && reported.playerState === PLAYING && halfVisible && !userPaused;
+  }
+
   function teardown() {
+    clearInterval(fadeTimer);
+    fadeTimer = null;
+    pendingVideo = null;
+    stopping = false;
     visibilityObserver?.disconnect();
     visibilityObserver = null;
     if (iframe) iframe.remove();
@@ -527,10 +562,19 @@ const WocsPlayer = (() => {
     // follows is YouTube's document — not an initial about:blank.
     frameReady = false;
     iframe.src = `${YT_ORIGIN}/embed/${encodeURIComponent(videoId)}?${params}`;
+    const fadeIn = fadeInNext;
+    fadeInNext = false;
     iframe.addEventListener('load', () => {
       frameReady = true;                 // must precede any postMessage
       startListening();
-      setTimeout(pushVolume, 400);       // routed through pushVolume so
+      if (fadeIn) {
+        // Start silent, then rise once playback has had a moment to begin.
+        command('setVolume', [0]);
+        sentVolume = 0;
+        setTimeout(() => { if (frameReady) fadeVolume(0, volume); }, 700);
+      } else {
+        setTimeout(pushVolume, 400);     // routed through pushVolume so
+      }
       lastCorrection = 0;                // sentVolume tracks what the frame knows
       reconcile();                       // reconcile was held off; let it run now
     });
@@ -579,14 +623,32 @@ const WocsPlayer = (() => {
     if (title) title.textContent = text || 'Soundtrack';
   }
 
-  function render({ cue, enabled, volume: vol, force }) {
+  function render({ cue, enabled, volume: vol, force, fade }) {
     if (typeof vol === 'number') volume = vol;
+    if (typeof fade === 'boolean') fadeWanted = fade;
 
-    if (!enabled || !cue || cue.status === 'Silent') {
+    // No music: no cue, a Silent one (a quiet moment, or music the listener held back), or a cue that is ambience
+    // alone. With fading on, a playing track fades out before the player goes.
+    if (!enabled || !cue || cue.status === 'Silent' || !cue.videoId) {
+      if (fadeWanted && enabled && playingNow() && !force) {
+        if (!stopping) {
+          stopping = true;
+          pendingVideo = null;
+          fadeVolume(sentVolume ?? volume, 0, () => { teardown(); shell?.remove(); shell = null; });
+        }
+        return;
+      }
       teardown();
       shell?.remove();
       shell = null;
       return;
+    }
+    if (stopping) {
+      // Music came back before the fade-out finished: keep this player, let the volume return.
+      clearInterval(fadeTimer);
+      fadeTimer = null;
+      stopping = false;
+      sentVolume = null;
     }
 
     desired.status = cue.status;
@@ -603,7 +665,30 @@ const WocsPlayer = (() => {
       // one in front can play it; without this, the others would each build a
       // paused YouTube player nobody asked for.
       if (desired.status === 'Paused' && !iframe) return;
+      if (fadeWanted && playingNow() && desired.status === 'Playing') {
+        // Fade the playing track out, then mount whichever cue is newest by then.
+        const already = pendingVideo !== null;
+        pendingVideo = cue.videoId;
+        setLabel(desired.label);
+        if (!already) {
+          fadeVolume(sentVolume ?? volume, 0, () => {
+            const next = pendingVideo;
+            pendingVideo = null;
+            if (next) { fadeInNext = true; mount(next); }
+          });
+        }
+        return;
+      }
+      fadeInNext = fadeWanted && desired.status === 'Playing';
       mount(cue.videoId);          // a real track change; onReady seeks to segment.start
+    } else if (pendingVideo && pendingVideo !== cue.videoId) {
+      // The cue went back to the track still playing before the fade-out finished: stay on it.
+      pendingVideo = null;
+      clearInterval(fadeTimer);
+      fadeTimer = null;
+      sentVolume = null;
+      lastCorrection = 0;
+      reconcile();
     } else if (segChanged && iframe) {
       // Same video, different segment: two cues can share one upload (a
       // two-in-one track split into halves). That is a real cue change, but
@@ -634,7 +719,7 @@ const WocsPlayer = (() => {
   let sentVolume = null;
 
   function pushVolume() {
-    if (!frameReady || sentVolume === volume) return;
+    if (!frameReady || sentVolume === volume || fadeTimer) return;   // a fade owns the volume while it runs
     sentVolume = volume;
     command('setVolume', [volume]);
   }

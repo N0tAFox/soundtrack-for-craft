@@ -38,8 +38,16 @@ extra parameters, timestamps. Do not "simplify" it without re-testing; an
 earlier ordering silently returned `30` for `youtu.be/ID?t=30`.
 
 Render `playerLink` through a **Markdown** component on the Active Soundtrack
-sheet, and keep that file reachable in the Game Sidebar. The extension opens
-Craft's pop-out for it automatically.
+sheet, and pin that file (it then appears under the game's **Pinned files**).
+The extension opens Craft's window for it automatically when a game loads.
+
+**Optional, 1.1.0+.** A world can add to the same link `&wocsSize=` (how big the moment is: Silence, Underscore,
+Spotlight or Score), `&wocsTrack=` (how big the track is, 1.2.0+: Underscore, Spotlight or Score), `&wocsAmb=` (ambience layers, comma-separated), `&wocsMood=` and `&wocsAlt=` (the Next runner-ups: JSON rows
+of `[videoId, start, end, name]`, percent-encoded), and may render a **Song list**: links carrying `wocsLib=1`,
+`wocsMood=` and `wocsSize=`. A world that sends none of this plays exactly as before.
+
+**Optional, 1.3.0+.** `&wocsAmb=` may also carry a world's own sound names (2 to 12 letters, a to z). A listener
+hears one when they have that sound: see "Your own sounds and sound packs" below.
 
 ---
 
@@ -176,9 +184,95 @@ is a judgement about where a fade stops being a fade.
 
 ---
 
+## The listener's own say (1.1.0)
+
+All of it is local to the person listening; nothing reaches the game or the GM.
+
+- **Music:** All, Big moments only (Score and Spotlight moments; quieter ones hold back the music) or Off (ambience
+  only). A Spotlight moment is a quiet song that has the moment to itself.
+- **Fade between tracks:** a change of track fades out and in rather than cutting.
+- **Next:** another song for the same moment: the world's own runner-ups when it sends them, else songs of the
+  same mood and size from its Song list.
+- **Pick a song:** the world's Song list by mood, with search, or a pasted YouTube link. A pick plays until the GM
+  changes the music, or for good with **Keep my pick**; **Back to the game's music** ends it. Clicking a song in
+  the sheet's own Song list does the same.
+- **Ambience:** on or off, its own volume, and **No sudden sounds** (no thunder cracks). **Try a sound** plays one of
+  them in the game for a minute, under whatever music is on.
+
+**Ambience** is `ambience.js`: looping recordings mixed in the page with Web Audio, two or three at once, soft, and
+always below the music. Each recording is brought to one loudness (-24 LUFS, the unit YouTube levels music by), its
+swells and pops are held back, and two or three layers together are as loud as one. Under music the bed is at least
+10 dB below what that music is taken to be at the listener's own music volume, about 18 at the default volumes; the
+music's loudness is estimated from the track's size, because a cross-origin player cannot be measured.
+
+The recordings are the extension's own files in `ambience/`, listed with their measured numbers in
+`ambience/index.json` (`{ "files": { "wind": { "file": "ambience/wind.ogg", "gain": 0.43, "from": 0, "to": 51.4 }, ... } }`),
+with their sources and licences in `ambience/CREDITS.md`. An entry may also be just the file's path; it is then
+measured, more roughly, while playing. They are not YouTube, so the player rules above do not reach them. A layer
+with no file is simply not played.
+
+## Your own sounds and sound packs (1.3.0)
+
+The popup's **Your own sounds** (also the extension's Options page) opens a page where a listener adds recordings of
+their own to the ambience:
+
+- **Add a sound:** pick a recording (OGG, MP3, WAV, M4A or FLAC, up to 15 MB) and say what it is: a built-in sound it
+  replaces (rain, fire…) or a new name of 2 to 12 letters that a world can ask for. It is measured on the spot with
+  the code that measured the bundled recordings (`WocsAmbience.math.analyse`: the most even 78 seconds, brought to
+  -24 LUFS), so it sits exactly as softly. A recording longer than four minutes keeps only its loop, as WAV.
+- **Preview** plays it on the page with no music; **Try in game** plays it in the game for a minute, under the
+  music; **Softer / Louder** moves it −12 to +6 dB from where it was measured; **Delete** brings back the built-in
+  sound it replaced.
+- **Sound packs:** **Save pack** writes the ticked sounds, their names and credits into one `.zip`; **Load a pack**
+  reads one. A pack is an ordinary zip (`pack.json` and the recordings), so a world's maker can build one with any
+  zip tool; without `pack.json` each recording comes in under its own file name. This is how a world hands its own
+  sounds to its players.
+
+The sounds live in the extension's local storage in that browser (`ownSounds`, with `ownSound:<name>` holding each
+file as base64, because extension storage takes no raw bytes in every browser). Nothing is uploaded. A world names
+its own sounds in its Soundtrack Signal Map (`ownSounds`: name, words, place words, indoors) and sends them in
+`wocsAmb` like the built-in ones; a listener without that sound hears nothing for it.
+
+## Adding songs to a world (1.3.0)
+
+For a world's maker. The popup's **Add songs to a world** opens a page where each song is filled in (the YouTube
+link, a name, moods, kinds of scene, size, how strong, whether the GM keeps it for naming or it opens or closes an
+era, start and end, notes for the GM) and kept in a list. **Add to my world** turns the list into one zip of Stored
+Soundtrack files (`<Name>.stored-soundtrack.json`, in the folder chosen) and opens the world's **Settings › CDF
+Import/Export** in Craft; there `songs-import.js` hands the zip to Craft's own import box. Craft shows its full
+preview and writes nothing until the maker confirms it. **Save as a file** saves the same zip to drop there by hand,
+and **Copy JSON** copies one song's fields.
+
+The moods and kinds of scene offered are the Soundtrack for Craft package's own; a world with other words sets them
+on the page. A world whose soundtrack script keeps its own index of songs (Winds of Change's does) picks a new song
+by itself only after that index is rebuilt; its GM can name it at once.
+
+## For builders: adding a built-in sound
+
+```bash
+node tools/add-sound.mjs path/to/recording.ogg --name cave --credit '"Cave drips" by …, CC0, <https://…>'
+node tools/add-sound.mjs --measure        # measure every listed recording again
+node tools/add-sound.mjs --remove cave
+```
+
+`add-sound` copies the recording into `src/ambience/`, lists it in `index.json`, credits it in `CREDITS.md` and
+measures it with the extension's own code in a headless Edge or Chrome (offline, a throwaway profile; `--browser`
+picks one). A built-in name replaces that sound, and a sound that plays another's recording follows it (the storm
+plays the rain's: `"same": "rain"`). Only recordings you may share belong here: public domain or CC0, or a licence
+whose terms the credit line meets.
+
 ## Security posture
 
-**One permission: `storage`.** That is the whole list.
+**Two permissions: `storage`, and `unlimitedStorage` (1.3.0) because a listener's own recordings can be several
+megabytes each.** That is the whole list.
+
+- **`songs-import.js` runs on Craft pages but does nothing** unless the Add songs page has just asked (a request in
+  extension storage, for that world, under ten minutes old, used once) and that world's Settings › CDF Import/Export
+  is open. Then it puts the prepared zip into Craft's own import box, as dropping the file there would; Craft's
+  preview and the maker's confirmation decide the rest. It makes no request of its own.
+
+- **`ambience/` is web-accessible** so the page can play the recordings. That exposes the recordings and nothing
+  else, though a page could tell from them that the extension is installed.
 
 - **No host permission on `craftrpgs.com`.** A declared content script reads the
   DOM of pages you already have open. It cannot make network requests to Craft,
@@ -248,7 +342,25 @@ Hard-won, in the order they cost the most time.
 - **Craft is a single-page app.** Re-read `location.href` on every mutation
   batch; capturing it once at injection misses every navigation.
 - **`aria-label` is an accessibility contract** and outlives restyling, which is
-  why the pop-out button is found by `"Open … in a popout"` rather than by class.
+  why the pop-out button is found by `"Open … in a window"` (`"… in a popout"`
+  before Craft's November 2026 play screen; both match) rather than by class.
+  Contracts can still be reworded: when the wording changed, auto pop-out
+  silently did nothing for weeks. The attempt now reports how it went in the
+  diagnostics (`tabs[].popout`).
+- **Craft builds the Pinned files panel the first time it is opened** (its
+  November 2026 play screen), and the window button lives there: on a fresh load
+  there is no button, hidden or otherwise. So once per game load the extension
+  sets `data-wocs-opening` on `<html>` (player.css then keeps the panel and any
+  opening window invisible and click-through), opens Pinned files, clicks the
+  button and shuts the panel — re-opening whichever panel was open and touching
+  nothing else. Craft commits the window on the click, so the panel can shut at
+  once; in testing the whole thing took about a fifth of a second. A reload
+  resets Craft's layout (every panel and window closes), which is why acting
+  right after load disturbs nothing of the user's.
+- **Craft's panels animate in with `requestAnimationFrame`**, which a hidden or
+  background tab does not run: a panel opened there stays `visibility: hidden`,
+  and `innerText` is empty for anything hidden that way. Identify rows by leaf
+  `textContent` and labels, never by `innerText` alone.
 
 ---
 
@@ -257,7 +369,15 @@ Hard-won, in the order they cost the most time.
 ```
 src/
   browser-api.js               browser/chrome namespace shim
-  content.js                   cue reading, game scoping, Craft pop-out handling
+  content.js                   cue reading, game scoping, Craft pop-out handling, the Song list
+  ambience.js                  the ambience bed under the music (Web Audio), and how a recording is measured
+  ambience/                    the ambience recordings, index.json and CREDITS.md
+  sounds.html  sounds.js       Your own sounds: the listener's recordings and sound packs (1.3.0)
+  packs.js                     sound packs: names, zips in and out, pack.json
+  songs.html  songs.js         Add songs to a world (1.3.0)
+  songs-core.js                a song as a Stored Soundtrack file, and the import zip
+  songs-import.js              on a world's import page, hands Craft the zip the songs page prepared
+  pages.css                    the look of both pages
   player.js  player.css        the in-page player
   background-core.js           which tab plays — shared
   background-chromium.js       service-worker entry point
@@ -266,7 +386,8 @@ src/
 manifests/                     one per engine
 icons/                         icon.svg + PNGs, make-pngs.html to regenerate
 build.mjs                      assembles dist/, writes the zip
-test/                          node test/background-restart.test.mjs
+tools/add-sound.mjs            adds, measures or removes a built-in sound
+test/                          npm test (background, controls, page parsing, ambience, packs and songs)
 ```
 
 ## License

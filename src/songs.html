@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Add songs to a world · Soundtrack for Craft</title>
+    <link rel="stylesheet" href="pages.css" />
+  </head>
+  <body>
+    <div class="page">
+      <span class="toplinks"><a href="sounds.html">Your own sounds →</a></span>
+      <h1>Add songs to a world</h1>
+      <p class="lead">
+        For a world's maker: put YouTube songs into your world's soundtrack with their moods and sizes. Each song
+        becomes a Stored Soundtrack file. <b>Add to my world</b> opens your world's import page in Craft and loads
+        the songs there; Craft shows you everything first, and nothing is written until you confirm it.
+      </p>
+
+      <section id="world">
+        <h2>Your world</h2>
+        <div class="field">
+          <label for="world-address">Your world's address</label>
+          <input type="text" id="world-address" placeholder="https://www.craftrpgs.com/projects/…" autocomplete="off" spellcheck="false" />
+          <span class="hint" id="world-hint">Open your world in Craft and copy the address from the browser's address bar.</span>
+        </div>
+        <div class="field">
+          <label for="folder">Folder in your world</label>
+          <input type="text" id="folder" placeholder="GM Brain/Packages/Soundtrack for Craft/Stored Soundtracks/Personal Picks" autocomplete="off" spellcheck="false" />
+          <span class="hint">Where the new songs go, as folders separated by /. A folder that isn't there yet is made.</span>
+        </div>
+        <details class="words">
+          <summary>Your world's words for moods and scenes</summary>
+          <div class="field">
+            <label for="mood-words">Moods</label>
+            <textarea id="mood-words"></textarea>
+          </div>
+          <div class="field">
+            <label for="mode-words">Kinds of scene</label>
+            <textarea id="mode-words"></textarea>
+            <span class="hint">Separated by commas. Use the words in your world's Soundtrack Signal Map (moodValues and
+              modeValues).</span>
+          </div>
+          <button id="words-reset">Back to the Soundtrack for Craft words</button>
+        </details>
+      </section>
+
+      <section id="add">
+        <h2 id="form-title">Add a song</h2>
+        <div class="field">
+          <label for="link">YouTube link</label>
+          <input type="text" id="link" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false" />
+          <span class="hint">One video, not a playlist. A link with a start time (&amp;t=83) fills in the start below.</span>
+        </div>
+        <div class="field">
+          <label for="name">Name</label>
+          <input type="text" id="name" maxlength="200" placeholder="The song's name, as the GM should know it" />
+        </div>
+        <div class="field">
+          <label>Moods <span class="opt">(what the music holds, not what the title says)</span></label>
+          <div class="chips" id="moods"></div>
+        </div>
+        <div class="field">
+          <label>Kinds of scene <span class="opt">(optional)</span></label>
+          <div class="chips" id="modes"></div>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="size">Size</label>
+            <select id="size">
+              <option value="Underscore">Underscore: soft, sits under talk and travel</option>
+              <option value="Spotlight">Spotlight: a quiet song that has the moment</option>
+              <option value="Score">Score: fights, transformations, big moments</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="intensity">How strong</label>
+            <select id="intensity">
+              <option value="Low">Low</option>
+              <option value="Moderate" selected>Moderate</option>
+              <option value="High">High</option>
+              <option value="Extreme">Extreme: nothing in the library tops it</option>
+            </select>
+          </div>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="kept">Kept for</label>
+            <select id="kept">
+              <option value="any">Any moment that fits</option>
+              <option value="reserve">Only when the GM names it</option>
+              <option value="opener">An opening song</option>
+              <option value="closer">A closing song</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tags">Situations <span class="opt">(optional)</span></label>
+            <input type="text" id="tags" placeholder="pursuit, aftermath, preparation" />
+          </div>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="start">Start at <span class="opt">(optional)</span></label>
+            <input type="text" id="start" placeholder="0:00" />
+          </div>
+          <div class="field">
+            <label for="end">End at <span class="opt">(optional; then it loops)</span></label>
+            <input type="text" id="end" placeholder="the end" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="notes">When to play it <span class="opt">(optional, for the GM)</span></label>
+          <textarea id="notes" placeholder="The moment it's for, and which song to pick instead when that isn't it."></textarea>
+        </div>
+        <div class="field">
+          <label for="avoid">When not to <span class="opt">(optional)</span></label>
+          <textarea id="avoid" placeholder="Scenes where its moods would still be wrong."></textarea>
+        </div>
+        <div class="field">
+          <label for="description">Description <span class="opt">(optional)</span></label>
+          <textarea id="description" placeholder="What it sounds like."></textarea>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="enabled" checked /> The GM may pick it</label>
+        </div>
+        <div class="buttons">
+          <button class="primary" id="save">Add to the list</button>
+          <button id="cancel" hidden>Cancel</button>
+          <span class="note" id="form-note" role="status"></span>
+        </div>
+        <ul class="problems" id="form-problems" hidden></ul>
+      </section>
+
+      <section id="ready">
+        <h2>Songs ready to add</h2>
+        <p class="dim" id="none">None yet. Songs you add stay here until you clear them.</p>
+        <ul class="sounds" id="songs"></ul>
+        <div class="buttons" style="margin-top: 12px">
+          <button class="primary" id="to-world">Add to my world</button>
+          <button id="save-file">Save as a file</button>
+          <button id="clear" class="danger">Clear the list</button>
+        </div>
+        <p class="note" id="ready-note" role="status"></p>
+        <p class="small">
+          <b>Add to my world</b> opens your world's Settings › CDF Import/Export in Craft and loads the songs into it.
+          Check Craft's preview, then confirm it there. <b>Save as a file</b> saves the same file, to drop on that page
+          yourself.
+        </p>
+      </section>
+
+      <footer>
+        Nothing on this page is sent anywhere by the extension; Craft receives the songs only when you confirm its
+        import.
+      </footer>
+    </div>
+
+    <script src="browser-api.js"></script>
+    <script src="packs.js"></script>
+    <script src="songs-core.js"></script>
+    <script src="songs.js"></script>
+  </body>
+</html>

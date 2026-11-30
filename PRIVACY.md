@@ -1,6 +1,6 @@
 # Privacy Policy — Soundtrack for Craft
 
-**Last updated: 8 August 2026**
+**Last updated: 30 November 2026**
 
 ## The short version
 
@@ -19,12 +19,20 @@ data. Your browser will show you the same thing at install time.
 On pages under `craftrpgs.com`, it reads **one link**: the cue anchor that
 Craft renders on your Active Soundtrack record, marked with `wocsCue=1`. From
 that link it takes the YouTube video id, the playback status, the track's
-display name, and the game id from the page's URL.
+display name, the moment's size, mood and ambience, and the game id from the
+page's URL. Since 1.1.0 it also reads the game's Song list (links marked
+`wocsLib=1`), so you can pick a song yourself.
 
-It reads that link from the page you already have open. It has **no permission
+It reads those links from the page you already have open. It has **no permission
 to make requests to Craft**, cannot read your cookies, cannot sign in as you,
 and cannot see any part of your account beyond what is rendered on a page in
 front of you.
+
+Since 1.3.0, on a world's **Settings › CDF Import/Export** page and only right
+after you press **Add to my world** on the extension's Add songs page, it finds
+Craft's import box and puts the songs file you prepared into it, as if you had
+dropped the file there. It reads nothing on that page, and Craft adds nothing
+until you confirm Craft's own preview.
 
 ## What it stores, and where
 
@@ -35,11 +43,13 @@ storage API. None of it is transmitted anywhere.
 |---|---|---|
 | Volume, on/off, and the option toggles | Remembering your settings | You uninstall or clear extension data |
 | The last cue seen per game (id, name, status) | Starting music when the sidebar is collapsed. Capped at 20 games | You uninstall or clear extension data |
-| The current cue and whether audio was unlocked | Surviving the browser suspending the extension | You close the browser |
+| Your listening choices (how much music, fades, ambience and its volume, no sudden sounds, keep my pick), the song you picked, and each game's Song list (track names and YouTube video ids) | The popup's controls and song picker | You uninstall or clear extension data |
+| Your own sounds (1.3.0): the recordings you add, their names, credits and loudness numbers | Playing them in the ambience | You delete them on the Your own sounds page, uninstall, or clear extension data |
+| Songs you are preparing for a world (1.3.0), with the world's address and folder | The Add songs to a world page | You clear the list, uninstall, or clear extension data |
 
-The cue cache holds YouTube video ids and track names — the music you chose.
-It holds no personal information, and no part of your world, characters, or
-play session.
+The cue cache holds YouTube video ids and track names — the music you chose. It
+holds no personal information, and no part of your world, characters, or play
+session.
 
 ## What it contacts
 
@@ -50,29 +60,19 @@ receives a request from your browser, exactly as it would if you opened the
 video in a tab. That request is governed by
 [Google's Privacy Policy](https://policies.google.com/privacy), not this one.
 
-There is no other network destination. The extension has no backend.
-
-## The optional referrer setting
-
-The **Referrer fix** setting, off by default, works around YouTube error 153 by
-setting the `Referer` header on the extension's own YouTube player requests. It
-is scoped to requests this extension initiates.
-
-If that scoping is not supported by your browser, the extension widens the rule
-and **tells you so in its own interface**, because a wider rule would also
-affect YouTube embeds on other sites you visit. You can turn the setting off at
-any time. It sends no data anywhere in either mode.
+There is no other network destination. The extension has no backend. The
+ambience recordings ship inside the extension and play from your computer;
+your own sounds play from your browser's storage. Sound packs and song files
+are saved to, and opened from, your own disk. Songs reach Craft only through
+Craft's own import, when you confirm it there.
 
 ## Permissions, and why each exists
 
 | Permission | Why |
 |---|---|
-| `storage` | Saving your settings and the cue cache locally |
-| `alarms` | A periodic check that the player is still running |
-| `offscreen` (Chromium) | Somewhere for the audio player to live, since a service worker cannot hold one |
-| `declarativeNetRequestWithHostAccess` | The optional referrer setting above |
-| Access to `youtube.com` / `youtube-nocookie.com` | Playing the music |
-| Content script on `craftrpgs.com` | Reading the cue link. **This is not host access** — it cannot make requests to Craft |
+| `storage` | Saving your settings, the cue cache, your own sounds and your song list locally |
+| `unlimitedStorage` | Your own sound recordings can be several megabytes each; without it the browser caps extension storage at a few megabytes |
+| Content script on `craftrpgs.com` | Reading the cue link and the Song list, playing the music and the ambience in the page, and (only when you ask) putting your songs file into Craft's import box. **This is not host access** — it cannot make requests to Craft |
 
 An earlier design polled Craft's API for the current cue. It was rejected
 deliberately: it would have required standing permission to make authenticated

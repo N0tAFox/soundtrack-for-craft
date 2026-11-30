@@ -28,9 +28,30 @@ Craft page itself.
 
 ## Permissions
 
-**`storage` is the only permission requested.** It stores the user's volume,
-their display preferences, and the last cue seen per game so that music can
-resume. All of it stays in local browser storage.
+**`storage` and `unlimitedStorage` are the only permissions requested.**
+`storage` keeps the user's volume, their display preferences, the last cue seen
+per game so that music can resume, and (1.3.0) their own ambience recordings and
+the songs they are preparing. `unlimitedStorage` exists for those recordings,
+which can be several megabytes each. All of it stays in local browser storage.
+
+## What 1.3.0 adds
+
+- **Your own sounds** (an extension page, also the Options page): the user adds
+  audio files from their own disk for the ambience bed under the music. Each is
+  decoded and measured in the page with Web Audio and kept in
+  `storage.local`. **Sound packs** are ordinary zip files the user saves to and
+  opens from their own disk, to share sounds. No network.
+- **Add songs to a world** (an extension page): a world's maker fills in songs
+  (YouTube link, name, moods, size). The page builds a zip of Craft "Stored
+  Soundtrack" files. **Add to my world** opens that world's own Settings › CDF
+  Import/Export page on craftrpgs.com (a normal tab, via `tabs.create`, which
+  needs no permission), and `songs-import.js`, a content script, hands the zip
+  to Craft's own file input there, exactly as if the user had dropped the file.
+  It acts only when the user has just asked (a request in extension storage, for
+  that world, used once, expiring after ten minutes). Craft then shows its own
+  preview, and nothing is written until the user confirms it in Craft. The
+  extension sends nothing itself. **Save as a file** offers the same zip for the
+  user to drop by hand.
 
 There is deliberately **no host permission for craftrpgs.com**. A declared
 content script can read the DOM of a page the user already has open; it cannot
@@ -45,7 +66,8 @@ None. The manifest declares
 
 There is no analytics, telemetry, crash reporting, account, or server belonging
 to this project. The only network destination is YouTube, to play the video.
-Nothing is transmitted anywhere else.
+Nothing is transmitted anywhere else. The ambience recordings are bundled
+public-domain / CC0 files (sources in `ambience/CREDITS.md`).
 
 ## YouTube Terms of Service
 
@@ -90,6 +112,9 @@ against an arbitrary page.
 Expected behaviour once on a game page:
 
 1. The extension opens the project's "Active Soundtrack" pop-out automatically.
+   On Craft's current play screen that button sits in the Pinned files side
+   panel, so the extension opens that panel invisibly for a fraction of a
+   second, clicks the button and puts the panel back as it was.
 2. A YouTube player appears in the lower-right of the page, faded, showing the
    current track. It can be dragged anywhere.
 3. Music plays. Hovering the player makes it fully opaque.
@@ -99,6 +124,17 @@ Expected behaviour once on a game page:
 
 If no cue has been set in the project, the extension's popup will say so rather
 than doing anything.
+
+The 1.3.0 pages can be tried without Craft:
+
+7. Popup › **Your own sounds**: add any audio file of a few seconds or more under
+   a new name; **Preview** plays it. **Save pack** downloads a zip with it;
+   **Load a pack** reads that zip back.
+8. Popup › **Add songs to a world**: paste any `https://www.craftrpgs.com/projects/<id>`
+   address, add a song (a YouTube link, a name, one mood), then **Save as a
+   file**: a zip of `.stored-soundtrack.json` files. With a world of your own on
+   Craft, **Add to my world** opens its Settings › CDF Import/Export with the file
+   loaded and Craft's preview showing; nothing is written unless you confirm it.
 
 ## Source
 

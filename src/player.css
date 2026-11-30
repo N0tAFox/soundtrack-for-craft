@@ -159,3 +159,26 @@
 [data-wocs-ghost="1"] * {
   pointer-events: none !important;
 }
+
+/* --------------------------------------------------------------------------
+ * Reaching the soundtrack window when a game loads (content.js, 1.0.4+).
+ *
+ * Craft builds its Pinned files panel the first time it is opened, and the
+ * window button lives there. While the extension opens that panel, clicks the
+ * button and shuts it again — a fraction of a second — <html> carries
+ * data-wocs-opening, and the panel and the window that is opening stay
+ * invisible and click-through. The attribute exists only for that moment.
+ * Same rule in ghost.css, for the builds that do not load this file.
+ * -------------------------------------------------------------------------- */
+
+html[data-wocs-opening] aside[aria-label^="Pinned files"],
+html[data-wocs-opening] .react-draggable {
+  opacity: 0 !important;
+}
+
+html[data-wocs-opening] aside[aria-label^="Pinned files"],
+html[data-wocs-opening] aside[aria-label^="Pinned files"] *,
+html[data-wocs-opening] .react-draggable,
+html[data-wocs-opening] .react-draggable * {
+  pointer-events: none !important;
+}

@@ -65,7 +65,7 @@ async function build(name) {
   const exclude = [...target.engineExclude, ...NEVER_SHIP];
   const files = await readdir(SRC);
   const shipped = files.filter((f) => !exclude.includes(f));
-  for (const file of shipped) await cp(join(SRC, file), join(out, file));
+  for (const file of shipped) await cp(join(SRC, file), join(out, file), { recursive: true }); // ambience/ is a folder
 
   const iconFiles = (await readdir(ICONS).catch(() => []))
     .filter((f) => /\.(png|svg)$/i.test(f));
