@@ -1,18 +1,24 @@
 # Privacy Policy — Soundtrack for Craft
 
-**Last updated: 30 November 2026**
+**Last updated: 1 December 2026**
 
 ## The short version
 
-This extension collects nothing, sends nothing, and stores nothing about you.
-There is no analytics, no telemetry, no crash reporting, no account, and no
-server belonging to this project. Nothing you do in the extension reaches the
-developer.
+This extension sends nothing anywhere. There is no analytics, no telemetry, no
+crash reporting, no account, and no server belonging to this project. Nothing
+you do in the extension reaches the developer.
 
-That is declared in the extension itself, not just here: the Firefox manifest
-carries `data_collection_permissions: { required: ["none"] }`, Mozilla's
+To work, it reads the soundtrack links on the Craft page in front of you, and
+keeps some of that in your own browser (the last track for each game, and each
+game's song list), along with your settings. Everything it keeps is listed
+below, and none of it leaves your browser. Chrome's privacy form counts reading
+a page this way as handling "website content", even when it stays on your
+computer, so the Chrome Web Store listing shows that label.
+
+The Firefox build also declares it in its manifest:
+`data_collection_permissions: { required: ["none"] }` is Mozilla's
 machine-readable statement that an add-on collects and transmits no personal
-data. Your browser will show you the same thing at install time.
+data, and Firefox shows it to you at install time.
 
 ## What it reads
 
@@ -42,14 +48,16 @@ storage API. None of it is transmitted anywhere.
 | Stored | Purpose | Cleared when |
 |---|---|---|
 | Volume, on/off, and the option toggles | Remembering your settings | You uninstall or clear extension data |
-| The last cue seen per game (id, name, status) | Starting music when the sidebar is collapsed. Capped at 20 games | You uninstall or clear extension data |
-| Your listening choices (how much music, fades, ambience and its volume, no sudden sounds, keep my pick), the song you picked, and each game's Song list (track names and YouTube video ids) | The popup's controls and song picker | You uninstall or clear extension data |
+| The last cue seen per game (YouTube video id, track name, status, and the scene's size, mood and ambience) | Starting music when the sidebar is collapsed. Capped at 20 games | You uninstall or clear extension data |
+| Games found to have no soundtrack (game ids only) | Not opening Craft's Active Soundtrack window again in those games. Capped at 100 games | You uninstall or clear extension data |
+| Your listening choices (how much music, fades, ambience and its volume, no sudden sounds, keep my pick), the song you picked, and each game's Song list (track names and YouTube video ids) | The popup's controls and song picker. Song lists are capped at 10 games | You uninstall or clear extension data |
 | Your own sounds (1.3.0): the recordings you add, their names, credits and loudness numbers | Playing them in the ambience | You delete them on the Your own sounds page, uninstall, or clear extension data |
 | Songs you are preparing for a world (1.3.0), with the world's address and folder | The Add songs to a world page | You clear the list, uninstall, or clear extension data |
 
-The cue cache holds YouTube video ids and track names — the music you chose. It
-holds no personal information, and no part of your world, characters, or play
-session.
+The cue cache holds YouTube video ids, track names and the scene's music
+settings (size, mood, ambience): the music your game chose. It holds no
+personal information, and none of your world's text, your characters, or your
+story.
 
 ## What it contacts
 
@@ -82,8 +90,8 @@ accepts the limitations that come with it.
 
 ## Children
 
-The extension is a music player for a tabletop RPG tool. It collects no data
-from anyone, of any age.
+The extension is a music player for a tabletop RPG tool. It sends no data
+anywhere, from anyone of any age.
 
 ## Changes
 

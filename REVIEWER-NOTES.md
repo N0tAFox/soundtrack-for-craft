@@ -103,8 +103,12 @@ standing authenticated access: more trust than this extension should ask for.
 
 ## Data collection
 
-None. The manifest declares
-`data_collection_permissions: { required: ["none"] }`.
+Nothing is transmitted. The Firefox manifest declares
+`data_collection_permissions: { required: ["none"] }`, since Mozilla counts
+only data that leaves the device. Chrome's privacy form also counts data handled
+on the device, so the Chrome listing discloses "Website content": the
+soundtrack links the extension reads from the Craft page and keeps in local
+extension storage (see PRIVACY.md for the full list).
 
 There is no analytics, telemetry, crash reporting, account, or server belonging
 to this project. The only network destination is YouTube, to play the video.
